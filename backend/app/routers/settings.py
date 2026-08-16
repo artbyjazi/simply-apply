@@ -10,30 +10,29 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
-from app.connectors.registry import available_sources
 from app.db import get_db
 from app.llm.base import LLMError
 from app.llm.registry import PROVIDERS, build_provider
 from app.schemas import SettingsIn, SettingsOut
 from app.services import settings_store
+from app.services.tailor import SYSTEM_PROMPT
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 
 def _current(db: Session) -> SettingsOut:
     provider = settings_store.provider(db)
+    custom_prompt = settings_store.get(
+        db, settings_store.KEY_TAILOR_SYSTEM_PROMPT, ""
+    )
     return SettingsOut(
         llm_provider=provider,
         model=settings_store.model_for(db, provider),
         has_key=bool(settings_store.api_key(db, provider)),
         ollama_host=settings_store.ollama_host(db),
         openai_base_url=settings_store.openai_base_url(db),
-        enabled_sources=settings_store.get_list(
-            db, settings_store.KEY_ENABLED_SOURCES, available_sources()
-        ),
-        available_sources=available_sources(),
-        cache_ttl_minutes=get_settings().cache_ttl_minutes,
+        tailor_system_prompt=custom_prompt or SYSTEM_PROMPT,
+        tailor_system_prompt_is_custom=bool(custom_prompt),
     )
 
 
@@ -70,18 +69,23 @@ def write_settings(payload: SettingsIn, db: Session = Depends(get_db)) -> Settin
             db, settings_store.KEY_OPENAI_BASE_URL, payload.openai_base_url.strip()
         )
 
-    if payload.enabled_sources is not None:
-        known = set(available_sources())
-        unknown = [s for s in payload.enabled_sources if s not in known]
-        if unknown:
-            raise HTTPException(400, f"Unknown source(s): {', '.join(unknown)}")
-        settings_store.set_list(
-            db, settings_store.KEY_ENABLED_SOURCES, payload.enabled_sources
+    if payload.tailor_system_prompt is not None:
+        # An empty value means "reset". Preserve intentional formatting for custom
+        # prompts instead of stripping or normalizing the text that reaches the model.
+        prompt = payload.tailor_system_prompt
+        settings_store.set_value(
+            db,
+            settings_store.KEY_TAILOR_SYSTEM_PROMPT,
+            prompt if prompt.strip() else "",
         )
 
     if payload.greenhouse_companies is not None:
         cleaned = [c.strip().lower() for c in payload.greenhouse_companies if c.strip()]
         settings_store.set_list(db, settings_store.KEY_GREENHOUSE_COMPANIES, cleaned)
+
+    if payload.ashby_boards is not None:
+        cleaned = [board.strip().lower() for board in payload.ashby_boards if board.strip()]
+        settings_store.set_list(db, settings_store.KEY_ASHBY_BOARDS, cleaned)
 
     return _current(db)
 
@@ -89,6 +93,11 @@ def write_settings(payload: SettingsIn, db: Session = Depends(get_db)) -> Settin
 @router.get("/greenhouse-companies", response_model=list[str])
 def greenhouse_companies(db: Session = Depends(get_db)) -> list[str]:
     return settings_store.greenhouse_companies(db)
+
+
+@router.get("/ashby-boards", response_model=list[str])
+def ashby_boards(db: Session = Depends(get_db)) -> list[str]:
+    return settings_store.ashby_boards(db)
 
 
 @router.post("/test-llm")
