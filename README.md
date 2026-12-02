@@ -161,8 +161,10 @@ Two rules: return normalized `JobRecord`s, and **raise on failure rather than re
 `[]`** — the search layer catches per-connector and reports the failure in the UI, but a
 swallowed error would look identical to "no results."
 
-Shipping today: **Greenhouse** (per-company ATS boards) and **Arbeitnow** (remote/EU).
-Both verified live.
+Available sources include **Greenhouse** (per-company ATS boards), **Arbeitnow** (remote/EU)
+and **[Cerulean](https://ceruleanjobs.com/about/developers/#the-search-api)** (luxury jobs worldwide).
+Cerulean supports keyword and location searches. Its listings link back to Cerulean. Remote-only
+searches skip this source because its API does not identify remote roles.
 
 ---
 
@@ -175,7 +177,7 @@ works end to end.
 employers, titles, dates, inflated metrics, and phantom skills), the tailor retry and
 fallback control flow, DOCX text-extraction ordering, single-page PDF rendering (page
 count read back from the generated file, including an oversized resume shrunk to fit),
-and the complete apply loop through the real app. Both connectors were hit live.
+and the complete apply loop through the real app. The Greenhouse and Arbeitnow connectors were hit live during those checks.
 
 **Not yet verified:** `docker compose up` (no Docker available during development). The
 image is implemented but has not been built.

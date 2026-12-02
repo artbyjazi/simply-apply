@@ -118,7 +118,7 @@ export default function ApplyPanel({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open application ↗
+            {job.source === "cerulean" ? "View on Cerulean" : "Open application"} ↗
           </a>
         </footer>
       </div>
