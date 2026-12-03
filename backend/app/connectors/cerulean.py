@@ -75,6 +75,8 @@ class CeruleanConnector(JobConnector):
             company=(row.get("brand") or {}).get("name", ""),
             location=", ".join(dict.fromkeys(place for place in places if place)),
             posted_at=posted_at,
-            apply_url=url,
+            apply_url=str(httpx.URL(url).copy_merge_params({
+                "utm_source": "simply-apply", "utm_medium": "feed", "utm_campaign": "jobs-feed",
+            })),
             description=row.get("description") or row.get("summary") or "",
         )

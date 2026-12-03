@@ -46,7 +46,19 @@ async def test_search_through_registry_preserves_credit_and_pages_by_rows_read()
     assert job.location == "Geneva, Switzerland"
     assert job.description == "Service watches."
     assert job.posted_at == datetime(2026, 11, 30, 15, 34, 21, tzinfo=timezone.utc)
-    assert job.apply_url == listing("a")["url"]
+    assert job.apply_url == listing("a")["url"] + "?utm_source=simply-apply&utm_medium=feed&utm_campaign=jobs-feed"
+
+
+def test_referral_tags_preserve_listing_identity_other_query_values_and_fragment():
+    raw = listing("buyer")
+    raw["url"] += "?locale=en&tag=a&tag=b&utm_source=old&utm_source=older#apply"
+    job = CeruleanConnector()._normalize(raw)
+    assert job is not None and job.id == "cerulean:buyer"
+    link = httpx.URL(job.apply_url)
+    assert link.path == "/jobs/buyer/" and link.fragment == "apply"
+    assert link.params.get_list("utm_source") == ["simply-apply"]
+    assert link.params["utm_medium"] == "feed" and link.params["utm_campaign"] == "jobs-feed"
+    assert link.params["locale"] == "en" and link.params.get_list("tag") == ["a", "b"]
 
 
 async def test_remote_only_skips_a_source_without_a_remote_flag():
