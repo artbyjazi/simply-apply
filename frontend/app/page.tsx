@@ -224,7 +224,7 @@ export default function SearchPage() {
                         </span>
                       )}
                       <span className="rounded-full border border-line px-2 py-0.5">
-                        {job.source}
+                        {job.source === "cerulean" ? "Cerulean" : job.source}
                       </span>
                     </div>
                   </button>
@@ -263,7 +263,7 @@ export default function SearchPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      View posting ↗
+                      {selected.source === "cerulean" ? "View on Cerulean" : "View posting"} ↗
                     </a>
                   </div>
                 </header>

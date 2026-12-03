@@ -99,7 +99,7 @@ export default function ApplicationsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Posting ↗
+                  {row.job_id.startsWith("cerulean:") ? "View on Cerulean" : "Posting"} ↗
                 </a>
               )}
               <button
