@@ -50,20 +50,21 @@ def source_labels() -> dict[str, str]:
     return {src: cls.label or src for src, cls in discover().items()}
 
 
+def enabled_sources(db: Session) -> list[str]:
+    defaults = sorted(src for src, cls in discover().items() if cls.enabled_by_default)
+    return settings_store.get_list(db, settings_store.KEY_ENABLED_SOURCES, defaults)
+
+
 def build_enabled(db: Session) -> list[JobConnector]:
     """Instantiate the connectors the user has switched on.
 
     Construction is per-source because some connectors need configuration (Greenhouse
-    needs a company list). Defaulting to "all discovered sources" means a fresh install
-    searches everything without the user touching Settings first.
+    needs a company list).
     """
     classes = discover()
-    enabled = settings_store.get_list(
-        db, settings_store.KEY_ENABLED_SOURCES, available_sources()
-    )
 
     instances: list[JobConnector] = []
-    for source in enabled:
+    for source in enabled_sources(db):
         cls = classes.get(source)
         if cls is None:
             continue

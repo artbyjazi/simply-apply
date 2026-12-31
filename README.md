@@ -140,6 +140,14 @@ that one job with a clear message rather than erroring.
 
 ---
 
+## Try a US search
+
+Under **Settings → Job sources**, enable **The Jobs API** to try a [daily sample
+of 500 US postings](https://api.thejobsapi.com/v1/demo/jobs?limit=3). No account or key
+is needed. The connector sends only page size and cursor. It matches your terms and
+location locally, including secondary worksites. Results cover only the sample, and
+a job leaving the sample may still be open. Check the employer link for availability.
+
 ## Adding a job source
 
 One file. Drop it in `backend/app/connectors/` — it's discovered automatically, with no
