@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.connectors.registry import available_sources
+from app.connectors.registry import available_sources, enabled_sources
 from app.db import get_db
 from app.llm.base import LLMError
 from app.llm.registry import PROVIDERS, build_provider
@@ -29,9 +29,7 @@ def _current(db: Session) -> SettingsOut:
         has_key=bool(settings_store.api_key(db, provider)),
         ollama_host=settings_store.ollama_host(db),
         openai_base_url=settings_store.openai_base_url(db),
-        enabled_sources=settings_store.get_list(
-            db, settings_store.KEY_ENABLED_SOURCES, available_sources()
-        ),
+        enabled_sources=enabled_sources(db),
         available_sources=available_sources(),
         cache_ttl_minutes=get_settings().cache_ttl_minutes,
     )

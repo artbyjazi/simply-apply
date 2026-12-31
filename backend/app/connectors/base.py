@@ -34,6 +34,7 @@ class JobConnector(ABC):
     label: str = ""
     #: True if the connector needs a user-supplied API key (Tier 2 sources).
     requires_key: bool = False
+    enabled_by_default: bool = True
     #: Lower number wins when deduping. ATS boards beat aggregators because their
     #: apply_url is the employer's real application form, not a redirect.
     priority: int = 50
